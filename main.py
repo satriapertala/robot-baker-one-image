@@ -192,6 +192,33 @@ def main():
         poly_fill(cv, grown, OUT, 1.0)
         poly_fill(cv, pts, fill, 1.0)
 
+    # ---------------- oven with warm glow (right side) ----------------
+    for i in range(12):
+        ellipse(cv, 1800, 1180, 620 - i * 40, 560 - i * 36, (255, 190, 120), 0.03)
+    # oven body
+    poly_fill(cv, [(1580, 900), (2010, 900), (2020, 1660), (1570, 1660)], (96, 74, 78), 1.0)
+    poly_fill(cv, [(1608, 928), (1982, 928), (1990, 1620), (1600, 1620)], (118, 92, 96), 1.0)
+    # control panel with knobs
+    poly_fill(cv, [(1608, 928), (1982, 928), (1982, 1010), (1608, 1010)], (84, 64, 70), 1.0)
+    for kx in (1680, 1760, 1840):
+        ellipse(cv, kx, 968, 24, 24, (232, 120, 96), 1.0)
+        ellipse(cv, kx - 6, 962, 9, 9, (255, 190, 150), 0.9)
+    # window: warm glowing chamber with mini loaves baking
+    poly_fill(cv, [(1660, 1080), (1930, 1080), (1930, 1400), (1660, 1400)], (60, 40, 42), 1.0)
+    def oven_glow(x, y):
+        t = max(0.0, min(1.0, (y - 1090) / 300))
+        return lerp((255, 214, 130), (216, 108, 52), t ** 0.7)
+    poly_fill(cv, [(1678, 1098), (1912, 1098), (1912, 1382), (1678, 1382)], None, 1.0, grad=oven_glow)
+    for bx, by, br in ((1740, 1300, 52), (1848, 1310, 46)):
+        ellipse(cv, bx, by, br, br * 0.62, (150, 74, 34), 0.85)
+        ellipse(cv, bx - 8, by - 14, br * 0.5, br * 0.3, (206, 118, 58), 0.9)
+    poly_fill(cv, [(1678, 1362), (1912, 1362), (1912, 1374), (1678, 1374)], (70, 46, 44), 1.0)
+    # door handle
+    poly_fill(cv, [(1648, 1060), (1672, 1060), (1672, 1430), (1648, 1430)], (210, 176, 140), 1.0)
+    ellipse(cv, 1660, 1058, 26, 26, (238, 206, 162), 1.0)
+    # warm light spill on the floor from the oven
+    poly_fill(cv, [(1420, 1660), (2048, 1660), (2048, 2048), (1300, 2048)], (255, 178, 110), 0.10)
+
     # ---------------- robot ----------------
     cream = (248, 244, 236)
     cream_hi = (255, 253, 248)
@@ -276,13 +303,16 @@ def main():
     arm_l = bezier_pts((796, 1260), (680, 1370), (754, 1510), (884, 1532), 22)
     arm_r = bezier_pts((1252, 1260), (1368, 1370), (1294, 1510), (1164, 1532), 22)
     for i in range(len(arm_l) - 1):
-        poly_fill(cv, capsule_pts(arm_l[i], arm_l[i + 1], 66), OUT, 1.0)
-        poly_fill(cv, capsule_pts(arm_l[i], arm_l[i + 1], 52), cream, 1.0)
-        poly_fill(cv, capsule_pts(arm_r[i], arm_r[i + 1], 66), OUT, 1.0)
-        poly_fill(cv, capsule_pts(arm_r[i], arm_r[i + 1], 52), cream, 1.0)
-    # hands
-    o_ellipse(896, 1540, 62, 52, cream)
-    o_ellipse(1152, 1540, 62, 52, cream)
+        poly_fill(cv, capsule_pts(arm_l[i], arm_l[i + 1], 56), OUT, 1.0)
+        poly_fill(cv, capsule_pts(arm_l[i], arm_l[i + 1], 44), cream, 1.0)
+        poly_fill(cv, capsule_pts(arm_r[i], arm_r[i + 1], 56), OUT, 1.0)
+        poly_fill(cv, capsule_pts(arm_r[i], arm_r[i + 1], 44), cream, 1.0)
+    # hands: striped oven mitts gripping the loaf
+    for hx, hy in ((880, 1560), (1168, 1560)):
+        o_ellipse(hx, hy, 78, 64, (226, 118, 96))
+        ellipse(cv, hx, hy - 6, 58, 48, (240, 142, 116), 1.0)
+        for sgy in (-30, 0, 30):
+            ellipse(cv, hx, hy + sgy, 58, 8, (255, 236, 220), 0.75)
     # shoulder pads
     o_ellipse(812, 1252, 82, 66, cream_hi)
     o_ellipse(1236, 1252, 82, 66, cream_hi)
@@ -299,7 +329,7 @@ def main():
         (1168, 1516), (1030, 1530),
         (908, 1524),
     ]
-    loaf = rot_pts(loaf_raw, 1024, 1330, -0.24)
+    loaf = rot_pts(loaf_raw, 1024, 1330, -0.14)
     ltop = min(p[1] for p in loaf)
     lbot = max(p[1] for p in loaf)
 
@@ -318,16 +348,26 @@ def main():
     poly_fill(cv, loaf, None, 1.0, grad=crust)
     ear_raw = [(828, 1264), (888, 1178), (968, 1148), (1042, 1162), (976, 1192),
                (898, 1218), (856, 1286)]
-    poly_fill(cv, rot_pts(ear_raw, 1024, 1330, -0.24), (250, 206, 128), 0.9)
-    for s0, s1 in [((904, 1222), (1010, 1200)), ((1044, 1212), (1148, 1246))]:
-        a, b = rot_pts([s0, s1], 1024, 1330, -0.24)
+    poly_fill(cv, rot_pts(ear_raw, 1024, 1330, -0.14), (250, 206, 128), 0.9)
+    for s0, s1 in [((880, 1300), (1010, 1240)), ((990, 1360), (1130, 1300)), ((940, 1440), (1080, 1384))]:
+        a, b = rot_pts([s0, s1], 1024, 1330, -0.14)
         stroke(cv, [a, b], 15, (140, 80, 40))
-    for fx, fy, fr in [(900, 1216, 24), (976, 1198, 18), (1052, 1214, 20), (864, 1268, 15)]:
-        (fx2, fy2), = rot_pts([(fx, fy)], 1024, 1330, -0.24)
+    for fx, fy, fr in [(900, 1216, 24), (976, 1198, 18), (1052, 1214, 20), (864, 1268, 15), (1008, 1338, 16)]:
+        (fx2, fy2), = rot_pts([(fx, fy)], 1024, 1330, -0.14)
         ellipse(cv, fx2, fy2, fr, fr * 0.7, (252, 250, 244), 0.85)
     und_raw = [(842, 1470), (1116, 1494), (1236, 1430), (1246, 1380), (1244, 1444),
                (1136, 1502), (896, 1510)]
-    poly_fill(cv, rot_pts(und_raw, 1024, 1330, -0.24), (130, 68, 34), 0.5)
+    poly_fill(cv, rot_pts(und_raw, 1024, 1330, -0.14), (130, 68, 34), 0.5)
+
+    # ---------------- steam wisps beside the loaf (not over the face) ----------------
+    for sx, amp, ph in ((760, 20, 0.0), (1300, 24, 1.7)):
+        path = []
+        for i in range(22):
+            t = i / 21
+            path.append((sx + amp * math.sin(ph + t * 4.4), 1300 - t * 240))
+        for i in range(len(path) - 1):
+            r = 14 - 7 * (i / len(path))
+            poly_fill(cv, capsule_pts(path[i], path[i + 1], r), (255, 255, 252), 0.14)
 
     # ---------------- flour dust ----------------
     _r = 12345
